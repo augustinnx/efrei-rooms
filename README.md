@@ -1,231 +1,328 @@
-# EFREI Rooms
+# EF'Rooms
 
-Application web de réservation de salles pour les étudiants de l'EFREI.
-Un étudiant réserve une salle sur n'importe quel campus, indique ce qu'il veut réviser, et les autres étudiants peuvent rejoindre son groupe (ouvert ou privé).
+EF'Rooms is a web application that helps EFREI students find rooms, create study groups, and manage room reservations across multiple campuses.
 
-Projet d'Advanced Web Programming, 2026.
-Auteurs : Augustin NANOUX & Aurélien DEVAUX-RIVIÈRE
+Students can reserve a room for a specific time, choose an activity and subject, set a maximum group size, and invite other students to join an open study group. Administrators can also create office hours.
+
+This project was created for the Advanced Web Programming course in 2026.
+
+## Authors
+
+- Augustin NANOUX
+- Aurélien DEVAUX-RIVIERE
+
+## Features
+
+- Account registration and login restricted to `@efrei.net` email addresses
+- Secure, session-based authentication
+- Campus and room navigation
+- Interactive room plans for all available campuses
+- Weekly room-booking quota for free accounts
+- Demonstration Pro plans with no real payment
+- Study, project, relaxation, and administrator-managed office-hour bookings
+- Open study groups that other students can join
+- Visual time-slot availability with unavailable, occupied, past, and open-group states
+- Booking creation, editing, deletion, and group membership management
+- Student and administrator roles
+- Dashboard with upcoming bookings, study groups, subjects, and teachers
+- Responsive interface for desktop and mobile screens
 
 ## Technologies
 
-| Partie | Technologie |
+| Area | Technologies |
 |---|---|
-| Frontend | Vue.js 3 (Vite, Vue Router), HTML5, CSS3, JavaScript |
+| Frontend | Vue.js 3, Vite, Vue Router, HTML5, CSS3, JavaScript |
 | Backend | Node.js, Express.js |
-| Base de données | MySQL, Sequelize (ORM) |
-| Authentification | bcrypt (mots de passe), express-session (sessions stockées dans MySQL) |
+| Database | MySQL 8, Sequelize ORM |
+| Authentication | bcrypt, express-session, connect-session-sequelize |
+| Validation | Express validators and server-side booking rules |
 
-## Prérequis
+## Project Structure
 
-- Node.js 20 ou plus (testé avec la version 22) : https://nodejs.org
-- MySQL Server 8 et MySQL Workbench
+```text
+efrei-rooms/
+├── backend/
+│   ├── config/          Database and Sequelize configuration
+│   ├── controllers/     Authentication, room, and booking logic
+│   ├── middleware/      Authentication and administrator checks
+│   ├── migrations/      Database table definitions
+│   ├── models/          Sequelize models and relationships
+│   ├── routes/          Express API routes
+│   ├── seeders/         Initial campuses, rooms, subjects, and teachers
+│   ├── .env.example     Example environment configuration
+│   └── server.js        Express application entry point
+└── frontend/
+    └── src/
+        ├── assets/      Images and global design resources
+        ├── components/  Reusable Vue components
+        ├── data/        Campus plan data
+        ├── router/      Routes and authenticated-route guard
+        └── views/       Application pages
+```
+
+The backend follows an MVC-inspired structure: Sequelize models manage data, controllers implement business logic, and the Vue frontend displays JSON responses returned by the API.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 22.18 or newer, or Node.js 24.12 or newer
+- npm
+- MySQL Server 8
 - Git
+- MySQL Workbench is recommended but optional
 
-Vérification : `node -v` et `npm -v` doivent afficher un numéro de version.
+Check your installations:
+
+```bash
+node --version
+npm --version
+mysql --version
+```
 
 ## Installation
 
-### 1. Récupérer le projet
+### 1. Clone the repository
 
-```
+```bash
 git clone https://github.com/augustinnx/efrei-rooms.git
 cd efrei-rooms
 ```
 
-### 2. Créer la base de données
+### 2. Create the MySQL database
 
-Dans MySQL Workbench, ouvrir un onglet de requête et exécuter :
+Open MySQL Workbench and run:
 
 ```sql
-CREATE DATABASE efrei_rooms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE efrei_rooms
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 ```
 
-### 3. Configurer et lancer le backend
+### 3. Configure and start the backend
 
-```
+```bash
 cd backend
 npm install
 ```
 
-Créer le fichier `.env` à partir du modèle :
+Create the local environment file:
 
-- Mac / Linux : `cp .env.example .env`
-- Windows : `copy .env.example .env`
+```bash
+# macOS or Linux
+cp .env.example .env
 
-Ouvrir `.env` et remplir :
-
+# Windows PowerShell
+Copy-Item .env.example .env
 ```
+
+Update `.env` with your MySQL credentials:
+
+```env
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=le_mot_de_passe_mysql
+DB_PASSWORD=your_mysql_password
 DB_NAME=efrei_rooms
-SESSION_SECRET=une_longue_phrase_aleatoire
+SESSION_SECRET=replace_with_a_long_random_string
 PORT=3000
 ```
 
-Créer les tables (migrations) puis insérer les données de départ (seeders) :
+Create the tables and load the initial data:
 
-```
+```bash
 npx sequelize-cli db:migrate
 npx sequelize-cli db:seed:all
 ```
 
-Lancer le serveur :
+Start the API server:
 
-```
+```bash
 npm run dev
 ```
 
-Résultat attendu :
+The backend should display:
 
-```
+```text
 Connexion à MySQL réussie
 Serveur lancé sur http://localhost:3000
 ```
 
-### 4. Lancer le frontend
+Health check:
 
-Dans un **deuxième terminal** :
-
+```text
+http://localhost:3000/api/health
 ```
+
+### 4. Start the frontend
+
+Open a second terminal:
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Ouvrir ensuite http://localhost:5173 dans le navigateur.
+Open the application at:
 
-## Utilisation
+```text
+http://localhost:5173
+```
 
-1. Cliquer sur **Inscription** et créer un compte avec une adresse `@efrei.net` (mot de passe de 8 caractères minimum).
-2. Après la connexion, la page d'accueil montre les permanences de la semaine et les groupes de révision des autres étudiants.
-3. **Réserver une salle** ouvre le plan du campus : choisir un jour et une heure, cliquer sur une salle libre (bleue au survol), remplir le formulaire.
-4. Une salle grise est occupée par un groupe ouvert : un clic permet de le rejoindre. Un cadenas rouge indique un groupe privé.
-5. **Mes réservations** permet de modifier la date, l'heure et la description, ou de supprimer ses réservations.
-6. Dans **Mes réservations**, un étudiant peut aussi quitter un groupe qu'il a rejoint.
-7. La page **Offres** propose un accès gratuit (une réservation de salle par semaine) et trois abonnements Pro simulés : 1 mois (1,99 €), 6 mois (9,99 €) ou un an (14,99 €). Aucun paiement réel n'est effectué.
+## Using the Application
 
-### Créer un compte administrateur
+1. Register with an `@efrei.net` email address.
+2. Sign in to open the dashboard.
+3. Choose a campus and select a date and time in the room plan.
+4. Click a free room to open the booking form.
+5. Choose an available start time and duration. Past, unavailable, and occupied time slots cannot be selected.
+6. Enter the purpose, subject, group size, and optional group note.
+7. Join an open group by selecting its room in the campus plan.
+8. Open **My bookings** to edit or delete your bookings and leave joined groups.
+9. Open **My subscription** to compare the Free and demonstration Pro plans.
 
-Un compte admin ne peut pas être créé depuis le site (sécurité). Après s'être inscrit, exécuter dans MySQL Workbench :
+Free accounts receive one room booking per week. Pro plans are demonstration-only: no real payment or banking integration is used.
+
+## Booking Rules
+
+- Reservations are available Monday through Friday.
+- Starting times use full hours.
+- The supported time range is 8:00 AM to 8:00 PM.
+- Reservations cannot start in the past.
+- Users can book only up to seven days in advance.
+- A room cannot be double-booked for the same time.
+- The room capacity is the maximum group size.
+- Only the booking creator or an administrator can edit or delete a booking.
+- Edited dates and times use the same validation and conflict rules as new bookings.
+- Only administrators can create office hours.
+
+## Database
+
+The application uses seven Sequelize models:
+
+| Model | Purpose |
+|---|---|
+| Campus | Represents an EFREI campus |
+| User | Stores accounts, hashed passwords, roles, and premium status |
+| Room | Represents a room and its campus |
+| Subject | Represents a study subject |
+| Teacher | Stores a teacher and its subject |
+| Booking | Stores room reservations and group details |
+| BookingParticipant | Links students to bookings they joined |
+
+The session library automatically creates a `Sessions` table. It contains MySQL-backed authentication sessions, not application passwords.
+
+## API Overview
+
+The `/api/bookings` and `/api/auth/me` routes require an authenticated session.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/auth/me` | Get the current account |
+| POST | `/api/auth/premium` | Activate or switch a demonstration plan |
+| GET | `/api/health` | Check backend availability |
+| GET | `/api/rooms/campuses` | List campuses |
+| GET | `/api/rooms?campusId=1` | List rooms for a campus |
+| GET | `/api/rooms/subjects` | List subjects |
+| GET | `/api/rooms/teachers` | List teachers |
+| GET | `/api/bookings?campusId=1&date=YYYY-MM-DD` | List bookings for a campus and date |
+| GET | `/api/bookings/mine` | List created and joined bookings |
+| GET | `/api/bookings/upcoming` | List upcoming activity |
+| GET | `/api/bookings/stats/subjects` | Rank the most-booked subjects |
+| POST | `/api/bookings` | Create a booking |
+| POST | `/api/bookings/:id/join` | Join an open group |
+| DELETE | `/api/bookings/:id/leave` | Leave a joined group |
+| PUT | `/api/bookings/:id` | Update a booking |
+| DELETE | `/api/bookings/:id` | Delete a booking |
+
+## Administrator Setup
+
+An administrator account cannot be created directly through registration. After creating a student account, update the role in MySQL Workbench:
 
 ```sql
 SELECT id, email FROM efrei_rooms.Users;
-UPDATE efrei_rooms.Users SET role = 'admin' WHERE id = 1;
+
+UPDATE efrei_rooms.Users
+SET role = 'admin'
+WHERE id = 1;
 ```
 
-Remplacer `1` par l'`id` du compte, puis se déconnecter et se reconnecter. Un admin peut créer des **permanences** (motif disponible dans le formulaire de réservation).
+Replace `1` with the ID of the account. Sign out and sign in again to refresh the session.
 
-## Règles de réservation
+## Security
 
-- Heures pleines uniquement, de 8h à 20h, du lundi au vendredi.
-- Pas de réservation dans le passé, et 7 jours maximum à l'avance.
-- Une salle ne peut pas être réservée deux fois sur le même créneau (détection de conflit).
-- Capacité maximale de 40 personnes par salle.
-- Seul le créateur (ou un admin) peut modifier ou supprimer une réservation.
-- Une modification de date ou d'heure respecte les mêmes règles et contrôles de conflit qu'une nouvelle réservation.
-- Seul un admin peut créer une permanence.
+- Passwords are hashed with bcrypt and never stored as plain text.
+- Registration, login, and booking inputs are validated.
+- Business rules are enforced again by the backend.
+- Sequelize prevents SQL values from being interpreted as SQL syntax.
+- Sessions are stored in MySQL and protected by `httpOnly`, `sameSite`, and signed session settings.
+- Protected API routes use `requireAuth`.
+- Protected Vue routes use the router authentication guard.
+- The registration endpoint always creates a `student` account; roles cannot be supplied by a client.
+- The `.env` file is excluded from Git and must remain local.
 
-## Structure du projet
+## Troubleshooting
 
+### `Access denied for user`
+
+The `DB_PASSWORD` value in `backend/.env` does not match the MySQL account.
+
+### `Unknown database 'efrei_rooms'`
+
+Create the database using the SQL command in the installation section.
+
+### `Connexion à MySQL impossible`
+
+Make sure the MySQL server is running and that the host and port in `.env` are correct.
+
+### Seeder validation error
+
+Seeders may have already been applied. Inspect or reset them before rerunning them:
+
+```bash
+npx sequelize-cli db:seed:undo:all
+npx sequelize-cli db:seed:all
 ```
-efrei-rooms/
-├── backend/
-│   ├── config/         connexion à la base (database.js, config.js)
-│   ├── models/         les 7 modèles Sequelize et leurs relations (index.js)
-│   ├── controllers/    la logique : auth, salles, réservations
-│   ├── routes/         les URL de l'API
-│   ├── middleware/     requireAuth, requireAdmin
-│   ├── migrations/     création des tables
-│   ├── seeders/        données de départ (campus, matières, salles, profs)
-│   └── server.js       point de départ du serveur
-└── frontend/
-    └── src/
-        ├── views/        les pages
-        ├── components/   composants réutilisables (BookingModal, AppFooter)
-        ├── router/       les routes et le garde de connexion
-        └── assets/       CSS et image
+
+### bcrypt installation error
+
+Use the supported Node.js version, then reinstall dependencies:
+
+```bash
+cd backend
+Remove-Item -Recurse -Force node_modules
+npm install
 ```
 
-L'architecture backend suit le modèle **MVC** : les modèles (M) sont dans `models/`, la logique (C) dans `controllers/`, et la vue (V) est le frontend Vue qui affiche les données JSON de l'API.
+On macOS or Linux, remove `node_modules` with:
 
-## Base de données
+```bash
+rm -rf node_modules
+npm install
+```
 
-7 tables liées, plus la table `Sessions` créée automatiquement par `connect-session-sequelize` :
+## Current Improvements and Known Issues
 
-- **Campuses** : les 4 campus
-- **Users** : les comptes (mot de passe haché avec bcrypt, rôle `student` ou `admin`)
-- **Premium Pro** : formule choisie et date d'expiration (activation de démonstration, sans paiement réel)
-- **Rooms** : les salles, rattachées à un campus
-- **Subjects** : les matières
-- **Teachers** : les professeurs, rattachés à une matière
-- **Bookings** : les réservations (salle, créateur, matière, date, heures, visibilité)
-- **BookingParticipants** : table de liaison entre étudiants et réservations (relation plusieurs-à-plusieurs)
+- [ ] Add social and contact links in the footer: Instagram, LinkedIn, and email
+- [ ] Replace the generic footer placeholders with real project or author links
+- [ ] Improve the booking modal with a clear continuous timeline of occupied and available hours
+- [ ] Keep the room availability grid synchronized after joining or editing a group
+- [ ] Standardize the room naming format to match EFREI room names
+- [ ] Improve feedback and error handling for inaccessible or expired sessions
+- [ ] Add automated tests for authentication, booking conflicts, quotas, and access control
 
-## API
+The visual availability grid is already implemented in the booking modal. The next step is to extend this information consistently throughout the campus plan and booking-management views.
 
-Toutes les routes `/api/bookings` et `/api/auth/me` exigent d'être connecté.
+## Future Ideas
 
-| Méthode | URL | Rôle |
-|---|---|---|
-| POST | `/api/auth/register` | Inscription |
-| POST | `/api/auth/login` | Connexion |
-| POST | `/api/auth/logout` | Déconnexion |
-| GET | `/api/auth/me` | Utilisateur connecté |
-| POST | `/api/auth/premium` | Activer une formule (`{"plan":"monthly"}`, `{"plan":"semester"}`, `{"plan":"yearly"}` ou `{"plan":"free"}`) |
-| GET | `/api/rooms/campuses` | Liste des campus |
-| GET | `/api/rooms?campusId=1` | Salles d'un campus |
-| GET | `/api/rooms/subjects` | Liste des matières |
-| GET | `/api/rooms/teachers` | Liste des professeurs |
-| GET | `/api/bookings?campusId=1&date=AAAA-MM-JJ` | Réservations d'un jour |
-| GET | `/api/bookings/mine` | Mes réservations |
-| GET | `/api/bookings/upcoming` | Réservations des 7 prochains jours |
-| GET | `/api/bookings/stats/subjects` | Matières les plus réservées |
-| POST | `/api/bookings` | Créer une réservation |
-| POST | `/api/bookings/:id/join` | Rejoindre une réservation |
-| DELETE | `/api/bookings/:id/leave` | Quitter un groupe rejoint |
-| PUT | `/api/bookings/:id` | Modifier une réservation |
-| DELETE | `/api/bookings/:id` | Supprimer une réservation |
-
-## Sécurité
-
-- Mots de passe hachés avec **bcrypt** (jamais stockés en clair).
-- Validation des données **côté client** (formulaires Vue) **et côté serveur** (express-validator et règles métier).
-- Requêtes **paramétrées** : Sequelize envoie les valeurs séparément de la requête SQL, ce qui protège contre l'injection SQL.
-- Sessions stockées dans MySQL, cookie `httpOnly` et `sameSite`, signé avec `SESSION_SECRET`.
-- Routes protégées côté serveur (`requireAuth`) et côté Vue (garde du routeur).
-- Autorisation par rôle : les rôles ne sont jamais lus dans les requêtes, l'inscription force le rôle `student`.
-- Le fichier `.env` n'est pas envoyé sur GitHub.
-
-## Problèmes fréquents
-
-- **`Access denied for user`** : le mot de passe de `DB_PASSWORD` dans `.env` est faux.
-- **`Unknown database 'efrei_rooms'`** : la base n'a pas été créée (étape 2).
-- **`Connexion à MySQL impossible`** : le serveur MySQL n'est pas démarré.
-- **`Validation error` en lançant `db:seed:all`** : les seeders ont déjà été exécutés une fois.
-- **Erreur à l'installation de `bcrypt`** : mettre Node.js à jour, puis supprimer le dossier `node_modules` et relancer `npm install`.
-
-
-
-
-
-
-
-check list et idées a rajouter :
-
-
-
-
-- logo insta/linkedin/mail sur le footer pour nous contacter (donc peut etre enlever le 'contactez nous')
-
-
-
-
-GROS SOUCIS À REGLER :
-- reserver une salle on ne voit pas les horraires possibles. pour le moment c'est juste un menu deroulant mais faudrait plutot qlq chose comme une barre avec en rouge les heures ou ya cours ou une reservation et en blanc les heurers dispo pour cette salles
-
-
-Hors projet = pour la suite
-- un bouton filtre pour directement filtrer kles salles dispo/campus/heures voulu/matiere/privée/public
-- le noms des salles a faire extacfemenrt comme l'efrei
+- Add filters for campus, availability, hours, subject, private groups, and open groups
+- Add exact EFREI room names and floor or building information
+- Add real Instagram, LinkedIn, and email contact actions
+- Send booking reminders and group notifications
+- Add real subscription and payment providers
+- Add group invitations and private-room access codes
+- Add calendar export with `.ics` files
+- Add room search and advanced date-range filters
+- Add automated end-to-end tests and continuous integration
