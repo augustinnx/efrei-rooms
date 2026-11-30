@@ -105,28 +105,6 @@ async function saveEdit(booking) {
       return
     }
 
-    async function leaveGroup(booking) {
-      if (!confirm(`Leave the group for room ${booking.Room.name}?`)) return
-      leavingId.value = booking.id
-      error.value = ''
-      try {
-        const response = await fetch(`http://localhost:3000/api/bookings/${booking.id}/leave`, {
-          method: 'DELETE',
-          credentials: 'include',
-        })
-        const data = await response.json()
-        if (!response.ok) {
-          error.value = data.message
-          return
-        }
-        message.value = 'You left the group.'
-        await load()
-      } catch (e) {
-        error.value = 'Unable to leave this group.'
-      } finally {
-        leavingId.value = null
-      }
-    }
     editingId.value = null
     message.value = 'Booking updated.'
     await load()
@@ -134,6 +112,29 @@ async function saveEdit(booking) {
     error.value = 'Unable to update this booking.'
   } finally {
     savingEdit.value = false
+  }
+}
+
+async function leaveGroup(booking) {
+  if (!confirm(`Leave the group for room ${booking.Room.name}?`)) return
+  leavingId.value = booking.id
+  error.value = ''
+  try {
+    const response = await fetch(`http://localhost:3000/api/bookings/${booking.id}/leave`, {
+      method: 'DELETE',
+      credentials: 'include',
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      error.value = data.message
+      return
+    }
+    message.value = 'You left the group.'
+    await load()
+  } catch (e) {
+    error.value = 'Unable to leave this group.'
+  } finally {
+    leavingId.value = null
   }
 }
 </script>
