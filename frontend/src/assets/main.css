@@ -1925,6 +1925,70 @@ input[type='date'] {
   font-size: 0.78rem;
 }
 
+.private-lesson-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid #dce6fa;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #f1f6ff, #fbfaff);
+}
+
+.private-lesson-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 13px;
+  background: #e5edff;
+  color: var(--color-primary);
+  font-size: 1.25rem;
+}
+
+.private-lesson-banner h2 {
+  margin: 0.1rem 0 0.2rem;
+  color: #172033;
+  font-size: 1.05rem;
+}
+
+.private-lesson-banner p:not(.eyebrow) {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.private-lesson-banner .eyebrow,
+.private-lesson-modal .eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.65rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.private-lesson-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #d6e1f4;
+  border-radius: 9px;
+  background: white;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.private-lesson-cta:hover {
+  border-color: var(--color-primary);
+}
+
 .teacher-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
@@ -2068,6 +2132,14 @@ input[type='date'] {
   font-weight: 700;
 }
 
+.teacher-hourly-rate {
+  display: block;
+  margin-top: 0.45rem;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
 .teacher-email {
   display: grid;
   grid-template-columns: 36px auto auto;
@@ -2110,6 +2182,215 @@ input[type='date'] {
   transform: translateX(3px);
 }
 
+.teacher-actions {
+  display: grid;
+  min-width: 205px;
+  gap: 0.5rem;
+}
+
+.teacher-lesson-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.68rem 0.8rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 180ms ease;
+}
+
+.teacher-lesson-button:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
+.teacher-actions .teacher-email {
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+}
+
+.teacher-actions .teacher-email img {
+  width: 28px;
+  height: 28px;
+}
+
+.private-lesson-modal {
+  max-width: 560px;
+  padding: 0;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 18px;
+  box-shadow: 0 30px 90px rgba(15, 23, 42, 0.28);
+  animation: booking-modal-in 220ms ease-out both;
+}
+
+.private-lesson-modal-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #edf1f6;
+  background: linear-gradient(120deg, #f8fbff, white);
+}
+
+.private-lesson-modal-header h2 {
+  margin: 0.15rem 0 0;
+  color: #172033;
+  font-size: 1.2rem;
+}
+
+.private-lesson-modal-header p:last-child {
+  margin: 0.2rem 0 0;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.private-lesson-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.private-lesson-close:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #172033;
+}
+
+.private-lesson-form {
+  padding: 1.2rem 1.5rem 1.35rem;
+}
+
+.private-lesson-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.private-lesson-fields label {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.private-lesson-fields label span {
+  color: #94a3b8;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.private-lesson-fields input,
+.private-lesson-fields select,
+.private-lesson-fields textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #dbe3ef;
+  border-radius: 9px;
+  background: white;
+  color: #172033;
+  font: inherit;
+  font-weight: 500;
+}
+
+.private-lesson-fields textarea {
+  resize: vertical;
+}
+
+.private-lesson-fields input:focus,
+.private-lesson-fields select:focus,
+.private-lesson-fields textarea:focus {
+  outline: 0;
+  border-color: #85a6ee;
+  box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.09);
+}
+
+.private-lesson-duration,
+.private-lesson-message {
+  grid-column: 1 / -1;
+}
+
+.private-lesson-price-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.private-lesson-price-summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #dfe7f4;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.private-lesson-price-summary span {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.private-lesson-price-summary strong {
+  color: #172033;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.private-lesson-note {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.private-lesson-actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #edf1f6;
+}
+
+.private-lesson-actions button {
+  min-height: 42px;
+  padding: 0.55rem 1rem;
+  border-radius: 9px;
+}
+
+.private-lesson-actions .btn-secondary-button {
+  border-color: #dbe3ef;
+  color: #475569;
+}
+
+.private-lesson-actions button[type='submit'] {
+  background: var(--color-primary);
+  color: white;
+}
+
+.private-lesson-actions button[type='submit']:hover {
+  background: var(--color-primary-dark);
+}
+
 .teacher-empty {
   color: #64748b;
   text-align: center;
@@ -2133,6 +2414,15 @@ input[type='date'] {
     align-items: flex-start;
   }
 
+  .private-lesson-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .private-lesson-cta {
+    margin-left: 3.4rem;
+  }
+
   .teachers-count {
     min-width: 110px;
   }
@@ -2146,9 +2436,43 @@ input[type='date'] {
     flex-wrap: wrap;
   }
 
-  .teacher-email {
+  .teacher-actions {
     width: 100%;
+  }
+
+  .teacher-actions .teacher-email {
     grid-template-columns: 36px 1fr auto;
+  }
+
+  .private-lesson-modal-header {
+    padding: 1rem;
+  }
+
+  .private-lesson-form {
+    padding: 1rem;
+  }
+
+  .private-lesson-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 460px) {
+  .private-lesson-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .private-lesson-price-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .private-lesson-duration,
+  .private-lesson-message {
+    grid-column: auto;
+  }
+
+  .private-lesson-actions > button {
+    flex: 1;
   }
 }
 

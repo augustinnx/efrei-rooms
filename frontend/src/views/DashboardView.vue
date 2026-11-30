@@ -263,9 +263,9 @@ async function join(booking) {
           <section class="sidebar-card contact-card">
             <p class="eyebrow">Need help?</p>
             <h2>Talk to a teacher</h2>
-            <p>Contact a faculty member directly.</p>
+            <p>Ask a question or request a one-to-one lesson.</p>
             <RouterLink to="/teachers" class="contact-card-link">
-              <span>Browse teachers</span>
+              <span>Find a teacher</span>
               <b aria-hidden="true">→</b>
             </RouterLink>
           </section>

@@ -7,6 +7,14 @@ const error = ref('')
 const loading = ref(true)
 const search = ref('')
 const selectedSubject = ref('')
+const selectedTeacher = ref(null)
+const privateLessonHourlyRate = 40
+const lessonRequest = ref({ date: '', time: '', duration: 1, message: '' })
+const estimatedLessonTotal = computed(
+  () => privateLessonHourlyRate * lessonRequest.value.duration
+)
+const today = new Date()
+const minLessonDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
 // Les profs dont la photo est introuvable : on affiche leurs initiales à la place
 const noPhoto = ref({})
@@ -49,6 +57,36 @@ const filteredTeachers = computed(() => {
     return matchesSearch && matchesSubject
   })
 })
+
+function openLessonRequest(teacher) {
+  selectedTeacher.value = teacher
+  lessonRequest.value = { date: '', time: '', duration: 1, message: '' }
+}
+
+function sendLessonRequest() {
+  if (!selectedTeacher.value) return
+
+  const { date, time, duration, message } = lessonRequest.value
+  const subject = `Private lesson request - ${selectedTeacher.value.Subject.name}`
+  const body = [
+    `Hello ${selectedTeacher.value.name},`,
+    '',
+    'I would like to arrange a private lesson.',
+    `Subject: ${selectedTeacher.value.Subject.name}`,
+    `Preferred date: ${date}`,
+    `Preferred time: ${time}`,
+    `Duration: ${duration} hour${duration === 1 ? '' : 's'}`,
+    `Rate: ${privateLessonHourlyRate} EUR per hour`,
+    `Estimated total: ${estimatedLessonTotal.value} EUR`,
+    message ? `What I would like to work on: ${message}` : '',
+    '',
+    'Please let me know if you are available. No payment is processed online.',
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  window.location.href = `mailto:${selectedTeacher.value.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
 </script>
 
 <template>
@@ -66,6 +104,16 @@ const filteredTeachers = computed(() => {
         <span>Teachers available</span>
       </div>
     </header>
+
+    <section class="private-lesson-banner" aria-labelledby="private-lesson-title">
+      <div class="private-lesson-icon" aria-hidden="true">✦</div>
+      <div>
+        <p class="eyebrow">One-to-one support</p>
+        <h2 id="private-lesson-title">Need a private lesson?</h2>
+        <p>Private lessons cost {{ privateLessonHourlyRate }} €/h. Choose a teacher to get started.</p>
+      </div>
+      <a href="#teacher-list" class="private-lesson-cta">Find a teacher <span aria-hidden="true">↓</span></a>
+    </section>
 
     <div class="teacher-toolbar card">
       <label class="teacher-search">
@@ -91,7 +139,7 @@ const filteredTeachers = computed(() => {
       No teacher matches these filters.
     </p>
 
-    <div v-else class="teachers-list">
+    <div v-else id="teacher-list" class="teachers-list">
       <article v-for="(teacher, index) in filteredTeachers" :key="teacher.id" class="card teacher-card">
         <div class="teacher-avatar">
           <img
@@ -108,19 +156,99 @@ const filteredTeachers = computed(() => {
           <p class="teacher-number">{{ String(index + 1).padStart(2, '0') }}</p>
           <h2>{{ teacher.name }}</h2>
           <span class="teacher-subject">{{ teacher.Subject.name }}</span>
+          <span class="teacher-hourly-rate">{{ privateLessonHourlyRate }} €/h for private lessons</span>
         </div>
 
-        <a
-          class="teacher-email"
-          :href="`mailto:${teacher.email}?subject=Question%20about%20${encodeURIComponent(teacher.Subject.name)}`"
-          :title="`Contact ${teacher.name} by email`"
-          :aria-label="`Contact ${teacher.name} by email`"
-        >
-          <img :src="emailLogo" alt="" />
-          <span>Email teacher</span>
-          <b aria-hidden="true">→</b>
-        </a>
+        <div class="teacher-actions">
+          <button type="button" class="teacher-lesson-button" @click="openLessonRequest(teacher)">
+            Book a private lesson <span aria-hidden="true">→</span>
+          </button>
+          <a
+            class="teacher-email"
+            :href="`mailto:${teacher.email}?subject=Question%20about%20${encodeURIComponent(teacher.Subject.name)}`"
+            :title="`Contact ${teacher.name} by email`"
+            :aria-label="`Contact ${teacher.name} by email`"
+          >
+            <img :src="emailLogo" alt="" />
+            <span>Email teacher</span>
+            <b aria-hidden="true">→</b>
+          </a>
+        </div>
       </article>
+    </div>
+
+    <div v-if="selectedTeacher" class="modal-backdrop" @click.self="selectedTeacher = null">
+      <section
+        class="modal card private-lesson-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="private-lesson-modal-title"
+      >
+        <header class="private-lesson-modal-header">
+          <div class="private-lesson-icon" aria-hidden="true">✦</div>
+          <div>
+            <p class="eyebrow">PRIVATE LESSON REQUEST</p>
+            <h2 id="private-lesson-modal-title">Study with {{ selectedTeacher.name }}</h2>
+            <p>{{ selectedTeacher.Subject.name }} · One-to-one session</p>
+          </div>
+          <button
+            type="button"
+            class="private-lesson-close"
+            aria-label="Close request form"
+            @click="selectedTeacher = null"
+          >×</button>
+        </header>
+
+        <form class="private-lesson-form" @submit.prevent="sendLessonRequest">
+          <div class="private-lesson-fields">
+            <label>
+              Preferred date
+              <input v-model="lessonRequest.date" type="date" :min="minLessonDate" required />
+            </label>
+            <label>
+              Preferred time
+              <input v-model="lessonRequest.time" type="time" required />
+            </label>
+            <label class="private-lesson-duration">
+              Session length
+              <select v-model.number="lessonRequest.duration">
+                <option :value="1">1 hour</option>
+                <option :value="1.5">1.5 hours</option>
+                <option :value="2">2 hours</option>
+              </select>
+            </label>
+            <label class="private-lesson-message">
+              What would you like help with? <span>(optional)</span>
+              <textarea
+                v-model="lessonRequest.message"
+                maxlength="500"
+                rows="3"
+                placeholder="For example: preparing for an exam, reviewing a topic…"
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="private-lesson-price-summary" aria-live="polite">
+            <div>
+              <span>Hourly rate</span>
+              <strong>{{ privateLessonHourlyRate }} €/h</strong>
+            </div>
+            <div>
+              <span>Estimated total</span>
+              <strong>{{ estimatedLessonTotal }} €</strong>
+            </div>
+          </div>
+
+          <p class="private-lesson-note">
+            This is an estimate. The request opens an email to the teacher; payment is not collected online.
+          </p>
+
+          <footer class="modal-buttons private-lesson-actions">
+            <button type="button" class="btn-secondary-button" @click="selectedTeacher = null">Cancel</button>
+            <button type="submit">Send lesson request <span aria-hidden="true">→</span></button>
+          </footer>
+        </form>
+      </section>
     </div>
   </main>
 </template>
